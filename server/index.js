@@ -73,6 +73,23 @@ const serveFrontend = (request, response, pathname) => {
   return response.end('Not found');
 };
 
+const MAX_TEXT_LENGTH = 100;
+
+const isValidDate = (date) =>
+  typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && addDaysISO(date, 0) === date;
+
+const isFilledText = (value) =>
+  typeof value === 'string' && value.trim() !== '' && value.length <= MAX_TEXT_LENGTH;
+
+const roomExists = (roomId) => Boolean(db.prepare('SELECT id FROM rooms WHERE id = ?').get(Number(roomId) || 0));
+
+const isValidBookingInput = ({roomId, owner, title, date, startTime, endTime}) =>
+  roomExists(roomId) &&
+  isFilledText(owner) &&
+  isFilledText(title) &&
+  isValidDate(date) &&
+  isValidTimeRange(startTime, endTime);
+
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://localhost');
   if (request.method === 'GET' && url.pathname === '/api/health') {
@@ -125,10 +142,7 @@ createServer(async (request, response) => {
       skipConflicts = false,
     } = body;
 
-    const isValidDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && addDaysISO(date, 0) === date;
-    const isFilled = (value) => typeof value === 'string' && value.trim() !== '' && value.length <= 100;
-    const room = db.prepare('SELECT id FROM rooms WHERE id = ?').get(Number(roomId) || 0);
-    if (!room || !isFilled(owner) || !isFilled(title) || !isValidDate || !isValidTimeRange(startTime, endTime)) {
+    if (!isValidBookingInput(body)) {
       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
     }
 

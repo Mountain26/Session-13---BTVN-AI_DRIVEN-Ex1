@@ -1,0 +1,10 @@
+﻿Ngày quá khứ 2020-01-01 -> 201 {"ok":true}
+Tiêu đề 10000 ký tự -> 400 {"error":"Thông tin chưa hợp lệ"}
+Owner để trống -> 400 {"error":"Thông tin chưa hợp lệ"}
+Ngày không tồn tại 2031-02-30 -> 400 {"error":"Thông tin chưa hợp lệ"}
+Sai dạng ngày 10/01/2031 -> 400 {"error":"Thông tin chưa hợp lệ"}
+Giờ sai dạng 9:00 -> 400 {"error":"Thông tin chưa hợp lệ"}
+roomId chuỗi "1" -> 201 {"ok":true}
+Body null -> 400 {"error":"Thông tin chưa hợp lệ"}
+GET /api/bookings?owner= -> 200, trả 5 lịch (lộ toàn bộ)
+Huỷ id không tồn tại -> 404
